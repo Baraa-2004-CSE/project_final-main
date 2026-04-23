@@ -16,7 +16,7 @@
             </div>
             <div class="card-body">
                 <div class="text-center mb-4">
-                    <img src="{{ $team->image ?? 'https://ui-avatars.com/api/?name=' . urlencode($team->name) }}"
+                   <img src="{{ $team->image_url }}"
                          class="img-circle elevation-2"
                          width="120" height="120"
                          style="object-fit: cover;"

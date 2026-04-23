@@ -61,12 +61,12 @@
                                         <th width="35%">Doctor:</th>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if($booking->team)
-                                                    <img src="{{ $booking->team->image ?? 'https://ui-avatars.com/api/?name=' . urlencode($booking->team->name ?? 'Doctor') }}"
+                                                @if($booking->doctor)
+                                                    <img src="{{ $booking->doctor->image ?? 'https://ui-avatars.com/api/?name=' . urlencode($booking->doctor->name ?? 'Doctor') }}"
                                                          class="img-circle elevation-2 mr-2" width="35" height="35" style="object-fit: cover;">
                                                     <div>
-                                                        <strong>{{ $booking->team->name ?? 'N/A' }}</strong><br>
-                                                        <small>{{ $booking->team->position ?? '' }}</small>
+                                                        <strong>{{ $booking->doctor->name ?? 'N/A' }}</strong><br>
+                                                        <small>{{ $booking->doctor->position ?? '' }}</small>
                                                     </div>
                                                 @else
                                                     N/A

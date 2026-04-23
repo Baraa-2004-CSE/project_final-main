@@ -5,12 +5,25 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\Team;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class TeamController extends Controller
 {
-    public function index()
+
+    public function index(Request $request)
     {
-        $members = Team::latest()->paginate(10);
+        $query = Team::latest();
+
+        // فلترة حسب الحالة (Active/Inactive)
+        if ($request->filled('status')) {
+            if ($request->status == 'active') {
+                $query->where('is_active', true);
+            } elseif ($request->status == 'inactive') {
+                $query->where('is_active', false);
+            }
+        }
+
+        $members = $query->paginate(10);
         return view('dashboard.team.index', compact('members'));
     }
 
@@ -19,24 +32,33 @@ class TeamController extends Controller
         return view('dashboard.team.create');
     }
 
-   public function store(Request $request)
-{
-    $validated = $request->validate([
-        'name' => 'required|string|max:255',          // <--- required
-        'position' => 'required|string|max:255',      // <--- required
-        'image' => 'nullable|string|max:255',
-        'bio' => 'nullable|string',
-        'facebook_url' => 'nullable|url',
-        'twitter_url' => 'nullable|url',
-        'linkedin_url' => 'nullable|url',
-        'is_active' => 'boolean'
-    ]);
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'position' => 'required|string|max:255',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'bio' => 'nullable|string',
+            'facebook_url' => 'nullable|url',
+            'twitter_url' => 'nullable|url',
+            'linkedin_url' => 'nullable|url',
+            'is_active' => 'nullable|boolean'  // ← تغيير هنا
+        ]);
 
-    Team::create($validated);
+        // تعيين قيمة is_active (0 إذا ما جاتش)
+        $validated['is_active'] = $request->has('is_active') ? 1 : 0;  // ← إضافة هذا السطر
 
-    return redirect()->route('admin.team.index')
-        ->with('success', 'Team member created successfully.');
-}
+        // رفع الصورة إذا وجدت
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('team', 'public');
+            $validated['image'] = $path;
+        }
+
+        Team::create($validated);
+
+        return redirect()->route('admin.team.index')
+            ->with('success', 'Team member created successfully.');
+    }
 
     public function edit(Team $team)
     {
@@ -46,15 +68,28 @@ class TeamController extends Controller
     public function update(Request $request, Team $team)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',           // <--- full_name → name
-            'position' => 'required|string|max:255',       // <--- specialization → position
-            'image' => 'nullable|string|max:255',
+            'name' => 'required|string|max:255',
+            'position' => 'required|string|max:255',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'bio' => 'nullable|string',
             'facebook_url' => 'nullable|url',
             'twitter_url' => 'nullable|url',
             'linkedin_url' => 'nullable|url',
-            'is_active' => 'boolean'
+            'is_active' => 'nullable|boolean'  // ← تغيير هنا
         ]);
+
+        // تعيين قيمة is_active (0 إذا ما جاتش)
+        $validated['is_active'] = $request->has('is_active') ? 1 : 0;  // ← إضافة هذا السطر
+
+        // رفع الصورة الجديدة إذا وجدت
+        if ($request->hasFile('image')) {
+            // حذف الصورة القديمة إذا كانت موجودة
+            if ($team->image && Storage::disk('public')->exists($team->image)) {
+                Storage::disk('public')->delete($team->image);
+            }
+            $path = $request->file('image')->store('team', 'public');
+            $validated['image'] = $path;
+        }
 
         $team->update($validated);
 
@@ -64,47 +99,69 @@ class TeamController extends Controller
 
     public function destroy(Team $team)
     {
+        // حذف الصورة قبل حذف العضو
+        if ($team->image && Storage::disk('public')->exists($team->image)) {
+            Storage::disk('public')->delete($team->image);
+        }
+
         $team->delete();
         return redirect()->route('admin.team.index')
             ->with('success', 'Team member deleted successfully.');
     }
+
     public function show(Team $team)
-{
-    return view('dashboard.team.show', compact('team'));
-}
+    {
+        return view('dashboard.team.show', compact('team'));
+    }
 
-// عرض سلة المحذوفات
-public function trash()
-{
-    $members = Team::onlyTrashed()->paginate(10);
-    return view('dashboard.team.trash', compact('members'));
-}
+    // عرض سلة المحذوفات
+    public function trash()
+    {
+        $members = Team::onlyTrashed()->paginate(10);
+        return view('dashboard.team.trash', compact('members'));
+    }
 
-// استعادة عضو واحد
-public function restore($id)
-{
-    Team::withTrashed()->findOrFail($id)->restore();
-    return redirect()->back()->with('success', 'Team member restored successfully.');
-}
+    // استعادة عضو واحد
+    public function restore($id)
+    {
+        Team::withTrashed()->findOrFail($id)->restore();
+        return redirect()->back()->with('success', 'Team member restored successfully.');
+    }
 
-// استعادة كل الأعضاء
-public function restoreAll()
-{
-    Team::onlyTrashed()->restore();
-    return redirect()->back()->with('success', 'All team members restored successfully.');
-}
+    // استعادة كل الأعضاء
+    public function restoreAll()
+    {
+        Team::onlyTrashed()->restore();
+        return redirect()->back()->with('success', 'All team members restored successfully.');
+    }
 
-// حذف نهائي لعضو واحد
-public function forceDelete($id)
-{
-    Team::withTrashed()->findOrFail($id)->forceDelete();
-    return redirect()->back()->with('success', 'Team member permanently deleted.');
-}
+    // حذف نهائي لعضو واحد
+    public function forceDelete($id)
+    {
+        $team = Team::withTrashed()->findOrFail($id);
 
-// حذف نهائي لكل الأعضاء في السلة
-public function forceDeleteAll()
-{
-    Team::onlyTrashed()->forceDelete();
-    return redirect()->back()->with('success', 'Trash cleared successfully.');
-}
+        // حذف الصورة نهائياً
+        if ($team->image && Storage::disk('public')->exists($team->image)) {
+            Storage::disk('public')->delete($team->image);
+        }
+
+        $team->forceDelete();
+        return redirect()->back()->with('success', 'Team member permanently deleted.');
+    }
+
+    // حذف نهائي لكل الأعضاء في السلة
+    public function forceDeleteAll()
+    {
+        $teams = Team::onlyTrashed()->get();
+
+        // حذف صور كل الأعضاء
+        foreach ($teams as $team) {
+            if ($team->image && Storage::disk('public')->exists($team->image)) {
+                Storage::disk('public')->delete($team->image);
+            }
+        }
+
+        Team::onlyTrashed()->forceDelete();
+        return redirect()->back()->with('success', 'Trash cleared successfully.');
+    }
 }

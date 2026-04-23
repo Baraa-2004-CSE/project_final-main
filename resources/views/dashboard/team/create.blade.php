@@ -23,7 +23,7 @@
                 </div>
             </div>
 
-            <form action="{{ route('admin.team.store') }}" method="POST">
+            <form action="{{ route('admin.team.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="card-body">
                     {{-- Row 1: Name and Position --}}
@@ -57,21 +57,26 @@
                         </div>
                     </div>
 
-                    {{-- Row 2: Image URL --}}
+                    {{-- Row 2: Profile Image (File Upload) --}}
                     <div class="row">
                         <div class="col-md-12 form-group">
-                            <label for="image">Profile Image URL</label>
+                            <label for="image">Profile Image</label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text bg-info text-white"><i class="fas fa-image"></i></span>
                                 </div>
-                                <input type="text" name="image" id="image" class="form-control @error('image') is-invalid @enderror"
-                                       value="{{ old('image') }}" placeholder="https://example.com/image.jpg">
+                                <input type="file" name="image" id="image" class="form-control @error('image') is-invalid @enderror" accept="image/*" onchange="previewImage(event)">
                             </div>
-                            <small class="text-muted">Leave empty to use auto-generated avatar</small>
+                            <small class="text-muted">Allowed formats: JPG, JPEG, PNG. Max size: 2MB</small>
                             @error('image')
                                 <small class="text-danger">{{ $message }}</small>
                             @enderror
+
+                            {{-- Image Preview --}}
+                            <div id="imagePreviewContainer" class="mt-2" style="display: none;">
+                                <small class="text-muted">Image preview:</small><br>
+                                <img id="imagePreview" src="#" alt="Preview" style="max-width: 150px; max-height: 150px;" class="img-thumbnail mt-1">
+                            </div>
                         </div>
                     </div>
 
@@ -141,11 +146,12 @@
                     <div class="row">
                         <div class="col-md-12 form-group">
                             <div class="custom-control custom-checkbox">
-                                <input type="checkbox" name="is_active" value="1" id="is_active" class="custom-control-input" {{ old('is_active', true) ? 'checked' : '' }}>
+                                <input type="checkbox" name="is_active" value="1" id="is_active" class="custom-control-input" {{ old('is_active') ? 'checked' : '' }}>
                                 <label class="custom-control-label" for="is_active">
                                     <i class="fas fa-check-circle text-success mr-1"></i> Active (Visible on website)
                                 </label>
                             </div>
+                            <small class="text-muted">If unchecked, this member will be hidden from the website</small>
                         </div>
                     </div>
                 </div>
@@ -162,4 +168,29 @@
         </div>
     </div>
 </div>
+
+{{-- JavaScript for Image Preview --}}
+@push('scripts')
+<script>
+    function previewImage(event) {
+        const reader = new FileReader();
+        const imagePreview = document.getElementById('imagePreview');
+        const container = document.getElementById('imagePreviewContainer');
+
+        reader.onload = function() {
+            if (reader.readyState === 2) {
+                imagePreview.src = reader.result;
+                container.style.display = 'block';
+            }
+        }
+
+        if (event.target.files && event.target.files[0]) {
+            reader.readAsDataURL(event.target.files[0]);
+        } else {
+            container.style.display = 'none';
+            imagePreview.src = '#';
+        }
+    }
+</script>
+@endpush
 @endsection

@@ -23,7 +23,7 @@
                 </div>
             </div>
 
-            <form action="{{ route('admin.testimonials.store') }}" method="POST">
+            <form action="{{ route('admin.testimonials.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="card-body">
                     <div class="row">
@@ -42,37 +42,52 @@
                             @enderror
                         </div>
 
-                        {{-- Client Position --}}
+                        {{-- Client Role --}}
                         <div class="col-md-6 form-group">
-                            <label for="client_position">Position / Role</label>
+                            <label for="client_role">Client Role / Position <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text bg-warning text-white"><i class="fas fa-briefcase"></i></span>
                                 </div>
-                                <input type="text" name="client_position" id="client_position" class="form-control @error('client_position') is-invalid @enderror"
-                                       value="{{ old('client_position') }}" placeholder="e.g., CEO, Patient, Manager">
+                                <select name="client_role" id="client_role" class="form-control @error('client_role') is-invalid @enderror" required>
+                                    <option value="">-- Select Role --</option>
+                                    <option value="Manager" {{ old('client_role') == 'Manager' ? 'selected' : '' }}>Manager</option>
+                                    <option value="Doctor" {{ old('client_role') == 'Doctor' ? 'selected' : '' }}>Doctor</option>
+                                    <option value="Engineer" {{ old('client_role') == 'Engineer' ? 'selected' : '' }}>Engineer</option>
+                                    <option value="Lawyer" {{ old('client_role') == 'Lawyer' ? 'selected' : '' }}>Lawyer</option>
+                                    <option value="Teacher" {{ old('client_role') == 'Teacher' ? 'selected' : '' }}>Teacher</option>
+                                    <option value="Student" {{ old('client_role') == 'Student' ? 'selected' : '' }}>Student</option>
+                                    <option value="Business Owner" {{ old('client_role') == 'Business Owner' ? 'selected' : '' }}>Business Owner</option>
+                                    <option value="Employee" {{ old('client_role') == 'Employee' ? 'selected' : '' }}>Employee</option>
+                                    <option value="Regular Customer" {{ old('client_role') == 'Regular Customer' ? 'selected' : '' }}>Regular Customer</option>
+                                </select>
                             </div>
-                            @error('client_position')
+                            @error('client_role')
                                 <small class="text-danger">{{ $message }}</small>
                             @enderror
                         </div>
                     </div>
 
                     <div class="row">
-                        {{-- Client Image --}}
+                        {{-- Client Image (File Upload) --}}
                         <div class="col-md-12 form-group">
-                            <label for="client_image">Client Image URL</label>
+                            <label for="client_image">Client Image</label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text bg-info text-white"><i class="fas fa-image"></i></span>
                                 </div>
-                                <input type="text" name="client_image" id="client_image" class="form-control @error('client_image') is-invalid @enderror"
-                                       value="{{ old('client_image') }}" placeholder="https://example.com/image.jpg">
+                                <input type="file" name="client_image" id="client_image" class="form-control @error('client_image') is-invalid @enderror" accept="image/*" onchange="previewImage(event)">
                             </div>
-                            <small class="text-muted">Leave empty to use auto-generated avatar</small>
+                            <small class="text-muted">Allowed formats: JPG, JPEG, PNG. Max size: 2MB</small>
                             @error('client_image')
                                 <small class="text-danger">{{ $message }}</small>
                             @enderror
+
+                            {{-- Image Preview --}}
+                            <div id="imagePreviewContainer" class="mt-2" style="display: none;">
+                                <small class="text-muted">Image preview:</small><br>
+                                <img id="imagePreview" src="#" alt="Preview" style="max-width: 100px; max-height: 100px;" class="img-circle mt-1">
+                            </div>
                         </div>
                     </div>
 
@@ -114,18 +129,15 @@
                             @enderror
                         </div>
 
-                        {{-- Status --}}
+                        {{-- Status (Checkbox) --}}
                         <div class="col-md-6 form-group">
-                            <label for="is_active">Status</label>
-                            <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text bg-success text-white"><i class="fas fa-globe"></i></span>
-                                </div>
-                                <select name="is_active" id="is_active" class="form-control @error('is_active') is-invalid @enderror">
-                                    <option value="1" {{ old('is_active', 1) == 1 ? 'selected' : '' }}>✅ Active - Show on website</option>
-                                    <option value="0" {{ old('is_active') == 0 ? 'selected' : '' }}>❌ Inactive - Hide from website</option>
-                                </select>
+                            <div class="custom-control custom-checkbox mt-4 pt-2">
+                                <input type="checkbox" name="is_active" value="1" id="is_active" class="custom-control-input" {{ old('is_active') ? 'checked' : '' }}>
+                                <label class="custom-control-label" for="is_active">
+                                    <i class="fas fa-check-circle text-success mr-1"></i> Active (Show on website)
+                                </label>
                             </div>
+                            <small class="text-muted">If unchecked, this testimonial will be hidden from the website</small>
                             @error('is_active')
                                 <small class="text-danger">{{ $message }}</small>
                             @enderror
@@ -145,4 +157,29 @@
         </div>
     </div>
 </div>
+
+{{-- JavaScript for Image Preview --}}
+@push('scripts')
+<script>
+    function previewImage(event) {
+        const reader = new FileReader();
+        const imagePreview = document.getElementById('imagePreview');
+        const container = document.getElementById('imagePreviewContainer');
+
+        reader.onload = function() {
+            if (reader.readyState === 2) {
+                imagePreview.src = reader.result;
+                container.style.display = 'block';
+            }
+        }
+
+        if (event.target.files && event.target.files[0]) {
+            reader.readAsDataURL(event.target.files[0]);
+        } else {
+            container.style.display = 'none';
+            imagePreview.src = '#';
+        }
+    }
+</script>
+@endpush
 @endsection

@@ -27,7 +27,7 @@
                 </div>
             </div>
 
-            <form action="{{ route('admin.team.update', $team->id) }}" method="POST">
+            <form action="{{ route('admin.team.update', $team->id) }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
                 <div class="card-body">
@@ -62,25 +62,34 @@
                         </div>
                     </div>
 
-                    {{-- Row 2: Image URL --}}
+                    {{-- Row 2: Profile Image (File Upload) --}}
                     <div class="row">
                         <div class="col-md-12 form-group">
-                            <label for="image">Profile Image URL</label>
+                            <label for="image">Profile Image</label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text bg-info text-white"><i class="fas fa-image"></i></span>
                                 </div>
-                                <input type="text" name="image" id="image" class="form-control @error('image') is-invalid @enderror"
-                                       value="{{ old('image', $team->image) }}" placeholder="https://example.com/image.jpg">
+                                <input type="file" name="image" id="image" class="form-control @error('image') is-invalid @enderror" accept="image/*" onchange="previewImage(event)">
                             </div>
-                            @if($team->image)
-                                <div class="mt-2">
-                                    <img src="{{ $team->image }}" alt="{{ $team->name }}" class="img-circle elevation-2" width="60" height="60" style="object-fit: cover;">
-                                </div>
-                            @endif
+                            <small class="text-muted">Allowed formats: JPG, JPEG, PNG. Max size: 2MB. Leave empty to keep current image.</small>
                             @error('image')
                                 <small class="text-danger">{{ $message }}</small>
                             @enderror
+
+                            {{-- Current Image Display --}}
+                            @if($team->image)
+                                <div id="currentImageContainer" class="mt-2">
+                                    <small class="text-muted">Current image:</small><br>
+                                    <img src="{{ $team->image_url }}" alt="{{ $team->name }}" class="img-circle elevation-2" width="80" height="80" style="object-fit: cover;">
+                                </div>
+                            @endif
+
+                            {{-- New Image Preview --}}
+                            <div id="imagePreviewContainer" class="mt-2" style="display: none;">
+                                <small class="text-muted">New image preview:</small><br>
+                                <img id="imagePreview" src="#" alt="Preview" style="max-width: 150px; max-height: 150px; object-fit: cover;" class="img-thumbnail mt-1">
+                            </div>
                         </div>
                     </div>
 
@@ -162,4 +171,36 @@
         </div>
     </div>
 </div>
+
+{{-- JavaScript for Image Preview --}}
+@push('scripts')
+<script>
+    function previewImage(event) {
+        const reader = new FileReader();
+        const imagePreview = document.getElementById('imagePreview');
+        const previewContainer = document.getElementById('imagePreviewContainer');
+        const currentContainer = document.getElementById('currentImageContainer');
+
+        reader.onload = function() {
+            if (reader.readyState === 2) {
+                imagePreview.src = reader.result;
+                previewContainer.style.display = 'block';
+                if (currentContainer) {
+                    currentContainer.style.display = 'none';
+                }
+            }
+        }
+
+        if (event.target.files && event.target.files[0]) {
+            reader.readAsDataURL(event.target.files[0]);
+        } else {
+            previewContainer.style.display = 'none';
+            imagePreview.src = '#';
+            if (currentContainer) {
+                currentContainer.style.display = 'block';
+            }
+        }
+    }
+</script>
+@endpush
 @endsection

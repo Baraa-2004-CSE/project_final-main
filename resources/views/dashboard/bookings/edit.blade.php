@@ -4,6 +4,13 @@
 @section('content')
 <div class="row pt-4">
     <div class="col-md-10 offset-md-1">
+        @if(session('error'))
+    <div class="alert alert-danger alert-dismissible">
+        <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
+        <h5><i class="icon fas fa-ban"></i> Error!</h5>
+        {{ session('error') }}
+    </div>
+@endif
         @if ($errors->any())
             <div class="alert alert-danger alert-dismissible">
                 <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
@@ -61,39 +68,39 @@
                     </div>
 
                     <div class="row">
-                      {{-- Patient Phone --}}
-<div class="col-md-6 form-group">
-    <label for="patient_phone">Patient Phone <span class="text-danger">*</span></label>
-    <div class="input-group">
-        <div class="input-group-prepend">
-            <span class="input-group-text bg-primary text-white"><i class="fas fa-phone"></i></span>
-        </div>
-        <input type="tel" name="patient_phone" id="patient_phone" class="form-control @error('patient_phone') is-invalid @enderror"
-               placeholder="0591234567" value="{{ old('patient_phone', $booking->patient_phone) }}" required>
-    </div>
-    <small class="text-muted">مثال: 0591234567</small>
-    @error('patient_phone')
-        <small class="text-danger">{{ $message }}</small>
-    @enderror
-</div>
+                        {{-- Patient Phone --}}
+                        <div class="col-md-6 form-group">
+                            <label for="patient_phone">Patient Phone <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-primary text-white"><i class="fas fa-phone"></i></span>
+                                </div>
+                                <input type="tel" name="patient_phone" id="patient_phone" class="form-control @error('patient_phone') is-invalid @enderror"
+                                       placeholder="0591234567" value="{{ old('patient_phone', $booking->patient_phone) }}" required>
+                            </div>
+                            <small class="text-muted">مثال: 0591234567</small>
+                            @error('patient_phone')
+                                <small class="text-danger">{{ $message }}</small>
+                            @enderror
+                        </div>
 
                         {{-- Select Doctor --}}
                         <div class="col-md-6 form-group">
-                            <label for="team_id">Select Doctor <span class="text-danger">*</span></label>
+                            <label for="doctor_id">Select Doctor <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text bg-primary text-white"><i class="fas fa-user-md"></i></span>
                                 </div>
-                                <select name="team_id" id="team_id" class="form-control @error('team_id') is-invalid @enderror" required>
+                                <select name="doctor_id" id="doctor_id" class="form-control @error('doctor_id') is-invalid @enderror" required>
                                     <option value="">-- Choose a doctor --</option>
                                     @foreach($doctors as $doctor)
-                                        <option value="{{ $doctor->id }}" {{ old('team_id', $booking->team_id) == $doctor->id ? 'selected' : '' }}>
-                                            {{ $doctor->full_name }} - {{ $doctor->specialization }}
+                                        <option value="{{ $doctor->id }}" {{ old('doctor_id', $booking->doctor_id) == $doctor->id ? 'selected' : '' }}>
+                                            {{ $doctor->name }} - {{ $doctor->position }}
                                         </option>
                                     @endforeach
                                 </select>
                             </div>
-                            @error('team_id')
+                            @error('doctor_id')
                                 <small class="text-danger">{{ $message }}</small>
                             @enderror
                         </div>

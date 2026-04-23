@@ -7,40 +7,13 @@
             <div class="card-header align-items-center d-flex justify-content-between">
                 <h3 class="card-title flex-grow-1"><b>Bookings</b> Management</h3>
                 <div class="d-flex" style="gap: 10px;">
-                    {{-- زر Trash --}}
                     <a href="{{ route('admin.bookings.trash') }}" class="btn btn-warning btn-sm shadow-sm">
                         <i class="fas fa-trash-alt mr-1"></i> Trash
                     </a>
-                    {{-- زر إضافة جديد --}}
                     <a href="{{ route('admin.bookings.create') }}" class="btn btn-primary shadow-sm">
                         <i class="fas fa-plus-circle mr-1"></i> New Booking
                     </a>
                 </div>
-            </div>
-
-            {{-- فلترز --}}
-            <div class="card-body border-bottom bg-light">
-                <form method="GET" action="{{ route('admin.bookings.index') }}" class="form-inline">
-                    <div class="form-group mr-2">
-                        <label class="mr-1">Status:</label>
-                        <select name="status" class="form-control form-control-sm">
-                            <option value="">All</option>
-                            <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
-                            <option value="confirmed" {{ request('status') == 'confirmed' ? 'selected' : '' }}>Confirmed</option>
-                            <option value="completed" {{ request('status') == 'completed' ? 'selected' : '' }}>Completed</option>
-                            <option value="cancelled" {{ request('status') == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
-                        </select>
-                    </div>
-                    <div class="form-group mr-2">
-                        <label class="mr-1">Date:</label>
-                        <input type="date" name="date_from" value="{{ request('date_from') }}" class="form-control form-control-sm">
-                    </div>
-                    <div class="form-group mr-2">
-                        <input type="date" name="date_to" value="{{ request('date_to') }}" class="form-control form-control-sm">
-                    </div>
-                    <button type="submit" class="btn btn-sm btn-primary">Filter</button>
-                    <a href="{{ route('admin.bookings.index') }}" class="btn btn-sm btn-secondary ml-1">Clear</a>
-                </form>
             </div>
 
             <div class="card-body p-0">
@@ -64,13 +37,13 @@
                                 <small>{{ $booking->patient_email }}<br>{{ $booking->patient_phone }}</small>
                             </td>
                             <td class="align-middle">
-                                @if($booking->team)
+                                @if($booking->doctor)
                                     <div class="d-flex align-items-center">
-                                        <img src="{{ $booking->team->image ?? 'https://ui-avatars.com/api/?name=' . urlencode($booking->team->name) }}"
+                                        <img src="{{ $booking->doctor->image ?? 'https://ui-avatars.com/api/?name=' . urlencode($booking->doctor->name) }}"
                                              class="img-circle elevation-2 mr-2" width="35" height="35">
                                         <div>
-                                            <strong>{{ $booking->team->name }}</strong><br>
-                                            <small>{{ $booking->team->position }}</small>
+                                            <strong>{{ $booking->doctor->name }}</strong><br>
+                                            <small>{{ $booking->doctor->position }}</small>
                                         </div>
                                     </div>
                                 @else

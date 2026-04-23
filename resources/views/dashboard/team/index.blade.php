@@ -18,6 +18,26 @@
                 </div>
             </div>
 
+            {{-- فلتر Status --}}
+            <div class="card-body border-bottom bg-light">
+                <form method="GET" action="{{ route('admin.team.index') }}" class="form-inline">
+                    <div class="form-group mr-2">
+                        <label class="mr-1 font-weight-bold">Filter by Status:</label>
+                        <select name="status" class="form-control form-control-sm">
+                            <option value="">All Members</option>
+                            <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active Only</option>
+                            <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactive Only</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-primary">
+                        <i class="fas fa-filter mr-1"></i> Filter
+                    </button>
+                    <a href="{{ route('admin.team.index') }}" class="btn btn-sm btn-secondary ml-2">
+                        <i class="fas fa-undo-alt mr-1"></i> Clear
+                    </a>
+                </form>
+            </div>
+
             <div class="card-body p-0">
                 <table class="table table-hover table-striped mb-0">
                     <thead class="bg-light">
@@ -36,7 +56,7 @@
                             <td class="align-middle font-weight-bold">#{{ $member->id }}</td>
                             <td class="align-middle">
                                 <div class="d-flex align-items-center">
-                                    <img src="{{ $member->image ?? 'https://ui-avatars.com/api/?name=' . urlencode($member->name) }}"
+                                    <img src="{{ $member->image_url }}"
                                          class="img-circle elevation-2 mr-3"
                                          width="45" height="45"
                                          style="object-fit: cover;"

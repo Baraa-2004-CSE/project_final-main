@@ -8,31 +8,26 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Booking extends Model
 {
+    use HasFactory, SoftDeletes;
 
-
-  use HasFactory, SoftDeletes;
     protected $fillable = [
         'patient_name',
         'patient_email',
         'patient_phone',
-        'team_id',
+        'doctor_id',        // ← غيرنا من team_id إلى doctor_id
         'booking_date',
         'booking_time',
         'status',
         'notes'
     ];
-    
 
+    protected $casts = [
+        'booking_date' => 'date',
+        'booking_time' => 'datetime:H:i',
+    ];
 
-
-
-  protected $casts = [
-    'booking_date' => 'date',
-    'booking_time' => 'datetime:H:i',
-];
-
- public function team()
-{
-    return $this->belongsTo(Team::class);
-}
+    public function doctor()
+    {
+        return $this->belongsTo(Team::class, 'doctor_id');
+    }
 }
